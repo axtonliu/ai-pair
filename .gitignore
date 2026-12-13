@@ -1,4 +1,7 @@
 .DS_Store
 *.pyc
+*.pyo
 __pycache__/
 .claude/
+.ai-pair/
+.pytest_cache/

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ai-pair review findings",
+  "description": "跨厂商 reviewer（Claude Code、Codex、Antigravity、Gemini CLI）统一输出结构。喂给 codex --output-schema 做协议级约束，同时是 review_dispatch.py 手写校验与 merge_findings.py 合并的契约。遵循 OpenAI structured outputs strict 规则：每层 object 的 required 列出 properties 全部 key，可选字段用 nullable union（type: [T, null]）表达、null 等价缺席，additionalProperties 恒 false。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "findings", "next_steps"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["approve", "needs-attention"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "title",
+          "body",
+          "confidence",
+          "recommendation",
+          "file",
+          "line_start",
+          "line_end",
+          "section"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "file": {
+            "type": ["string", "null"],
+            "description": "代码 review 锚点：相对文件路径；不适用时为 null（null 等价于缺席）"
+          },
+          "line_start": {
+            "type": ["integer", "null"],
+            "description": "代码 review 起始行（为整数时须 >=1，由手写校验器守）；不适用时为 null"
+          },
+          "line_end": {
+            "type": ["integer", "null"],
+            "description": "代码 review 结束行（为整数时须 >=1，由手写校验器守）；不适用时为 null"
+          },
+          "section": {
+            "type": ["string", "null"],
+            "description": "内容 review 锚点：章节/小节标题；不适用时为 null（null 等价于缺席）"
+          }
+        }
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

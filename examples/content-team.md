@@ -50,8 +50,8 @@ The author agent reads the draft and prepares it for review. You approve sending
   retrieval logic. MEMORY.md is more like a briefing document.
 
 ### Fact-Checking
-- The reference to "context window limits of 200K tokens" should specify
-  this is Claude's limit. GPT-4 Turbo is 128K.
+- Context limits vary by model and deployment. Cite the model and date
+  for any numerical limit, or drop the number.
 
 ### Summary
 Solid argument, but two factual claims need tightening.
