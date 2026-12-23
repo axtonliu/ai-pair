@@ -7,6 +7,7 @@ Works from Claude Code, Codex or Antigravity. The current session writes. The ot
    ```bash
    python3 <skill>/scripts/pair_review.py --lead claude --context-file draft.md --run
    ```
+   For a specific question, save it inside the project, e.g. `.ai-pair/question.md`, and pass `--prompt-file`. Do not use `/tmp`; it is often not writable.
 3. **Report.** Read `summary.md` and both JSON files. Say what both raised, what only one raised, where they conflict, and which points you agree with.
 4. **Ask: revise or pass?** Revise only what the user picks.
 5. **Recheck.** Point to the previous result directory. Each reviewer gets its own earlier findings and checks whether they are fixed.

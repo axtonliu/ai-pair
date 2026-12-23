@@ -7,7 +7,7 @@ Works from Claude Code, Codex or Antigravity. The current session judges. The ot
    python3 <skill>/scripts/pair_debate.py --lead claude --topic "Delete photos first, or sort first?" --run
    ```
    Add `--context-file` for background material, or `--topic-file` for a long question. Check the facts in the question first. A false premise wastes every round.
-2. **Compare.** Read `round1.md`. If the conclusions and conditions agree, go to step 5. Continue only on a real difference.
+2. **Compare.** Read `round1.md`. If the conclusions and conditions agree, go to step 5. Continue only on a real difference, or if the user asked for a rebuttal round anyway.
 3. **Rebuttal.** Each sees the other's last answer without its model name, and must refute or concede point by point. One round is usually enough.
    ```bash
    python3 <skill>/scripts/pair_debate.py --resume .ai-pair/debate-xxxx --run
