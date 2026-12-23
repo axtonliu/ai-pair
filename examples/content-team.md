@@ -4,29 +4,13 @@
 
 You've drafted a newsletter about AI memory systems and want multi-perspective feedback before publishing.
 
-### Start the team
-
-```bash
-/ai-pair content-team AI-Newsletter
-```
-
-Output:
-```
-Team ready.
-
-Team: AI-Newsletter-content
-Type: Content Team
-Members:
-  - author: ready
-  - codex-reviewer: ready
-  - gemini-reviewer: ready
-
-Awaiting your first task.
-```
-
 ### Assign a task
 
+Works the same in Claude Code, Codex or Antigravity. Here Claude Code is the lead.
+
 ```
+/ai-pair content-team AI-Newsletter
+
 Review this draft newsletter article about why AI memory
 (like MEMORY.md in Claude Code) isn't actually "memory" in the
 way most people think. The article argues that it's closer to
@@ -35,9 +19,11 @@ a post-it note than a brain.
 [paste your draft or provide file path]
 ```
 
-The author agent reads the draft and prepares it for review. You approve sending to reviewers.
+The current session prepares the draft. You approve sending it to the other two.
 
 ### Review results
+
+In outline:
 
 ```
 ## Codex Review
@@ -78,7 +64,7 @@ Codex caught **factual precision issues**. Gemini caught **readability and struc
 
 ### Iterate
 
-You tell Team Lead:
+You say:
 ```
 Fix the factual claims Codex flagged.
 Move the post-it metaphor to the opening as Gemini suggested.
@@ -86,17 +72,12 @@ Keep the casual tone throughout.
 Don't change the core argument.
 ```
 
-The author revises. You can send for another round of review or pass.
+The session revises. For another round, each reviewer gets its own earlier findings and checks whether they are fixed.
 
-### End the session
-
-```bash
-/ai-pair team-stop
-```
 
 ## Tips for Content Team
 
 1. **Provide context about your audience** — reviewers give better feedback when they know who's reading
 2. **Don't fix everything** — you decide which feedback matters. Codex tends to over-index on precision; Gemini tends to over-index on accessibility
 3. **Use iteratively** — first round for big issues, second round for polish
-4. **Style memory** — if you have a `style-memory.md` file, the author agent will automatically follow your style preferences
+4. **Style memory** — if you have a `style-memory.md` file, mention it in the task so the session follows it

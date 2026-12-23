@@ -353,6 +353,10 @@ def render_summary(merged):
     lines.append("综合结论: **{}**".format(merged.get("verdict")))
     tools = [t for t in merged.get("tools", []) if t]
     lines.append("参与工具: {}".format(", ".join(tools) if tools else "无"))
+    if len(tools) >= 2 and merged.get("findings") and not any(
+            len(f.get("agreed_by", [])) >= 2 for f in merged["findings"]):
+        # 合并只认位置和标题用词，两家换个说法就认不出来
+        lines.append("程序没有自动识别出重合的意见，这不等于两家没有共识。请主控读两份原文后再判断。")
     lines.append("")
 
     findings = merged.get("findings", [])

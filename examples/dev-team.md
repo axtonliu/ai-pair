@@ -4,38 +4,22 @@
 
 You're working on a project and want multiple AI perspectives on your code changes.
 
-### Start the team
-
-```bash
-/ai-pair dev-team my-web-app
-```
-
-Output:
-```
-Team ready.
-
-Team: my-web-app-dev
-Type: Dev Team
-Members:
-  - developer: ready
-  - codex-reviewer: ready
-  - gemini-reviewer: ready
-
-Awaiting your first task.
-```
-
 ### Assign a task
 
+Works the same in Claude Code, Codex or Antigravity. Here Claude Code is the lead.
+
 ```
+/ai-pair dev-team my-web-app
+
 Implement rate limiting for the /api/login endpoint.
 Max 5 attempts per IP per 15 minutes.
 ```
 
-The developer agent reads the codebase, implements the feature, and reports back.
+The current session reads the codebase, implements the feature, and reports back.
 
 ### Review results
 
-After you approve sending for review, both reviewers analyze in parallel:
+After you approve sending for review, each reviewer reads the change separately. In outline:
 
 ```
 ## Codex Review
@@ -70,12 +54,6 @@ Notice how Codex found a **security edge case** (proxy IP sharing) while Gemini 
 ### Decide
 
 You can say:
-- **"Revise"** — feedback gets sent to developer, loop continues
-- **"Pass"** — move to next task or end team
+- **"Revise"** — the session revises, then both recheck
+- **"Pass"** — move on
 - **"Revise, but only fix the proxy issue and Redis. Skip the middleware refactor for now."** — you control the scope
-
-### End the session
-
-```bash
-/ai-pair team-stop
-```

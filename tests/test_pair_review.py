@@ -150,3 +150,35 @@ def test_explicit_cli_selections(sample, monkeypatch):
     assert pair.main(["--lead", "claude", *sample, "--run", "--codex-model",
                       "example-codex", "--antigravity-model", "example-agy"]) == 0
     assert seen == ["codex", "agy"]
+
+
+def test_single_reviewer_and_recheck_round(sample, monkeypatch):
+    seen = {}
+    finding = {"severity": "high", "title": "T", "body": "B", "confidence": 1, "recommendation": "R",
+               "file": None, "line_start": None, "line_end": None, "section": "S"}
+
+    def run(cmd, **kw):
+        seen[cmd[0]] = cmd[-1]
+        obj = {"verdict": "needs-attention", "summary": "s", "next_steps": [],
+               "findings": [dict(finding, title="only from " + cmd[0], section=cmd[0])]}
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(obj), "")
+
+    monkeypatch.setattr(rd.subprocess, "run", run)
+    monkeypatch.setattr(pair.shutil, "which", lambda name: name)
+    args = ["--lead", "claude", *sample, "--run"]
+    assert pair.main(args + ["--reviewers", "codex"]) == 0
+    assert list(seen) == ["codex"]
+    first, = Path(".ai-pair").iterdir()
+    assert pair.main(args + ["--previous", str(first)]) == 0
+    assert "only from codex" in seen["codex"] and "round 2" in seen["codex"]
+    assert "only from" not in seen["agy"]  # never sees what the other reviewer said
+    second = next(p for p in Path(".ai-pair").iterdir() if p != first)
+    assert json.loads((second / "team-state.json").read_text())["round"] == 2
+    assert "这不等于两家没有共识" in (second / "summary.md").read_text()
+
+
+@pytest.mark.parametrize("extra", [["--reviewers", "claude"], ["--reviewers", ""], ["--reviewers", "codex,codex"],
+                                   ["--previous", "nowhere"]])
+def test_bad_reviewer_or_previous(sample, extra):
+    with pytest.raises(SystemExit):
+        pair.parse_args(["--lead", "claude", *sample, *extra])

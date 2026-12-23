@@ -144,7 +144,7 @@ def build_antigravity_command(prompt, timeout, model=None):
     return cmd
 
 
-def build_prompt(prompt_text, context_texts, schema_json_text):
+def build_prompt(prompt_text, context_texts, schema_json_text, instruction=SCHEMA_INSTRUCTION):
     """拼装 prompt：指令 + context 文件（带分隔标记）+ schema 输出要求段。"""
     parts = [prompt_text.strip(), ""]
     for name, text in context_texts:
@@ -152,7 +152,7 @@ def build_prompt(prompt_text, context_texts, schema_json_text):
         parts.append(text.rstrip("\n"))
         parts.append("===== 文件结束: {} =====".format(name))
         parts.append("")
-    parts.append(SCHEMA_INSTRUCTION.format(schema=schema_json_text.strip()))
+    parts.append(instruction.format(schema=schema_json_text.strip()))
     return "\n".join(parts)
 
 
@@ -401,9 +401,10 @@ def _extract_claude_output(stdout):
 
 
 def run_dispatch(tool, prompt_text, context_texts, schema_json_text,
-                 schema_path, model=None, timeout=DEFAULT_TIMEOUT, effort=None, isolate=False):
+                 schema_path, model=None, timeout=DEFAULT_TIMEOUT, effort=None, isolate=False,
+                 validate=None, instruction=SCHEMA_INSTRUCTION):
     """核心调度：构造命令 → 调 CLI → 解析/校验/降级。返回 {exit_code, envelope, raw}。"""
-    prompt = build_prompt(prompt_text, context_texts, schema_json_text)
+    prompt = build_prompt(prompt_text, context_texts, schema_json_text, instruction)
     if tool == "claude":
         cmd = build_claude_command(schema_json_text, prompt, model)
         model = model or "opus"
@@ -449,8 +450,9 @@ def run_dispatch(tool, prompt_text, context_texts, schema_json_text,
 
     if obj is None:
         return _degraded_result(tool, model, raw, "无法从输出中提取 JSON", 2)
-    normalize_review(obj)  # 宽进：补齐缺失的 nullable 锚点为 None，再严格校验
-    err = validate_review(obj)
+    if validate is None:
+        normalize_review(obj)  # 宽进：补齐缺失的 nullable 锚点为 None，再严格校验
+    err = (validate or validate_review)(obj)
     if err:
         return _degraded_result(tool, model, raw, "schema 校验失败: {}".format(err), 2)
 

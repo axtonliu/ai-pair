@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ai-pair debate turn",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["position", "reasoning", "concessions", "open_disputes"],
+  "properties": {
+    "position": {"type": "string", "minLength": 1, "description": "Current answer in one or two sentences"},
+    "reasoning": {"type": "string", "minLength": 1, "description": "Markdown"},
+    "concessions": {"type": "array", "items": {"type": "string"}, "description": "Points of the other panelist you now accept. Empty in the opening round"},
+    "open_disputes": {"type": "array", "items": {"type": "string"}, "description": "What still divides you, or what remains uncertain"}
+  }
+}
